@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Official CodeCrafters | India Customer Map</title>
+  <meta name="description" content="Visualise, manage, and map customer Excel data accurately across India. Powered by Official CodeCrafters (officialcodecrafters.in).">
+
+  <!-- Favicon from Official CodeCrafters -->
+  <link rel="icon" type="image/png" href="https://officialcodecrafters.in/official-codecrafters-logo.png">
+
+  <!-- Google Font: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <!-- Leaflet MarkerCluster CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"/>
+
+  <!-- Custom Stylesheet with Refined Official CodeCrafters Theme -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-light">
+
+  <div class="app-layout" id="appLayout">
+    
+    <!-- Collapsible Clean Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      
+      <!-- Brand Header: Official CodeCrafters -->
+      <div class="sidebar-header">
+        <a href="https://officialcodecrafters.in" target="_blank" rel="noopener" class="brand-link" title="Visit officialcodecrafters.in">
+          <img src="https://officialcodecrafters.in/official-codecrafters-logo.png" alt="Official CodeCrafters Logo" class="cc-brand-logo">
+          <div class="brand-text-wrap">
+            <h1 class="brand-title">Official CodeCrafters</h1>
+            <p class="brand-subtitle">Customer Map Analytics</p>
+          </div>
+        </a>
+
+        <div class="header-actions">
+          <button class="header-btn" id="themeToggleBtn" title="Toggle Light/Dark Theme" aria-label="Toggle theme">
+            <svg class="sun-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg class="moon-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+          <button class="header-btn desktop-collapse-btn" id="collapseSidebarBtn" title="Collapse sidebar to expand map">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button class="header-btn mobile-close-btn" id="closeSidebarBtn" title="Close sidebar">&times;</button>
+        </div>
+      </div>
+
+      <!-- Balanced KPI Strip (Natural Colors, Not Overly Orange) -->
+      <div class="kpi-strip">
+        <div class="kpi-box">
+          <span class="kpi-num" id="kpiTotalCustomers">0</span>
+          <span class="kpi-tag">Customers</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-num" id="kpiTotalStates">0</span>
+          <span class="kpi-tag">States</span>
+        </div>
+        <div class="kpi-box highlight-green">
+          <span class="kpi-num" id="kpiMappedRate">0%</span>
+          <span class="kpi-tag">Accurate</span>
+        </div>
+      </div>
+
+      <!-- Clean Tab Switcher -->
+      <div class="tab-switcher">
+        <button class="tab-pill active" data-tab="tab-list" id="navTabList">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+          Directory
+        </button>
+        <button class="tab-pill" data-tab="tab-insert" id="navTabInsert">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          + Add
+        </button>
+        <button class="tab-pill" data-tab="tab-excel" id="navTabExcel">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Excel
+        </button>
+        <button class="tab-pill" data-tab="tab-guide" id="navTabGuide">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          Guide
+        </button>
+      </div>
+
+      <!-- Sidebar Body Content Area -->
+      <div class="sidebar-content-area">
+
+        <!-- ================= TAB 1: CUSTOMER LIST ================= -->
+        <div class="tab-pane active" id="tab-list">
+          
+          <!-- Search Box -->
+          <div class="search-field">
+            <svg class="search-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Search customer, phone, or location..." autocomplete="off">
+            <button class="clear-search-x" id="clearSearchBtn" title="Clear search" style="display:none;">&times;</button>
+          </div>
+
+          <!-- State Filter Pills -->
+          <div class="state-filter-bar">
+            <span class="filter-caption">Filter State:</span>
+            <div class="filter-chips-list" id="stateFilterPills">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+          <!-- Meta header with Count & Zoom All -->
+          <div class="list-meta-row">
+            <span id="filteredCountLabel" class="meta-count-text">Showing 6 customers</span>
+            <button class="btn-fit-map" id="fitAllPinsBtn" title="Show all pins on India map">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m10 15 5-3-5-3v6Z"/></svg>
+              Fit on Map
+            </button>
+          </div>
+
+          <!-- Compact Customer Cards Container -->
+          <div class="customer-cards-deck" id="customerCardsContainer">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- ================= TAB 2: ADD NEW CUSTOMER ================= -->
+        <div class="tab-pane" id="tab-insert">
+          
+          <!-- Helpful Easy Guide Box -->
+          <div class="easy-guide-box">
+            <div class="guide-title">
+              <span class="guide-icon">📍</span>
+              <span>2 Easy Ways to Add a Customer:</span>
+            </div>
+            <ol class="guide-steps">
+              <li><strong>Click anywhere on India's map</strong> to drop a pin instantly.</li>
+              <li>Or fill the form below (coordinates are handled automatically).</li>
+            </ol>
+          </div>
+
+          <form id="customerForm" class="styled-form">
+            <input type="hidden" id="formEditId" value="">
+            <input type="hidden" id="formLat" value="">
+            <input type="hidden" id="formLng" value="">
+
+            <div class="form-row">
+              <label for="formName">Customer Name <span class="required-star">*</span></label>
+              <input type="text" id="formName" placeholder="e.g. Narayan singh" required>
+            </div>
+
+            <div class="form-row">
+              <div class="label-with-badge">
+                <label for="formCell">Mobile / Cell Number <span class="required-star">*</span></label>
+                <span class="phone-status-tag" id="phoneStatusTag">10 digits</span>
+              </div>
+              <div class="phone-input-wrap">
+                <span class="phone-prefix-tag">+91</span>
+                <input type="tel" id="formCell" placeholder="7568130232" maxlength="10" autocomplete="tel" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label for="formLocation">City, Town or District <span class="required-star">*</span></label>
+              <div class="input-with-btn">
+                <input type="text" id="formLocation" placeholder="e.g. Barmer, Dwarka, Pune, Jaipur..." required>
+                <button type="button" class="btn-verify-loc" id="geocodePreviewBtn" title="Auto-find location">Find</button>
+              </div>
+              <div id="geocodeStatusMsg" class="location-status-badge"></div>
+            </div>
+
+            <!-- Click on Map Helper Button -->
+            <div class="map-picker-callout">
+              <div class="callout-content">
+                <div class="callout-title">Prefer selecting on the map?</div>
+                <div class="callout-desc">Click the button, then tap anywhere on India's map to auto-fill the location.</div>
+              </div>
+              <button type="button" class="btn-point-map" id="pickOnMapToggleBtn">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>
+                <span>Select on Map</span>
+              </button>
+            </div>
+
+            <!-- Common Quick Suggestion Pills -->
+            <div class="quick-places-group">
+              <span class="chips-label">Popular Locations:</span>
+              <div class="quick-chip-buttons">
+                <button type="button" class="chip-suggestion" data-loc="Barmer, Rajasthan">Barmer</button>
+                <button type="button" class="chip-suggestion" data-loc="Dwarka, Gujarat">Dwarka</button>
+                <button type="button" class="chip-suggestion" data-loc="Lakhasar, Rajasthan">Lakhasar</button>
+                <button type="button" class="chip-suggestion" data-loc="Pune, Maharashtra">Pune</button>
+                <button type="button" class="chip-suggestion" data-loc="Ahmedabad, Gujarat">Ahmedabad</button>
+                <button type="button" class="chip-suggestion" data-loc="Jaipur, Rajasthan">Jaipur</button>
+              </div>
+            </div>
+
+            <div class="form-submit-row">
+              <button type="submit" class="btn-submit-main" id="saveCustomerBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+                <span id="saveBtnText">Save to Local Storage</span>
+              </button>
+              <button type="button" class="btn-cancel-edit" id="cancelEditBtn" style="display:none;">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- ================= TAB 3: EXCEL IMPORT & BACKUP ================= -->
+        <div class="tab-pane" id="tab-excel">
+          <div class="tab-intro-banner">
+            <div class="intro-headline">Excel Import & Backup</div>
+            <div class="intro-caption">Upload your spreadsheet with columns: <strong>Name</strong>, <strong>Cell no</strong>, and <strong>map location</strong> to map them all on India.</div>
+          </div>
+
+          <!-- Drag and Drop Dropzone -->
+          <div class="excel-dropzone" id="excelDropzone">
+            <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" class="dropzone-file-elem">
+            <div class="dropzone-bubble">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <path d="M12 18v-6m-3 3 3-3 3 3"/>
+              </svg>
+            </div>
+            <div class="dropzone-primary-text">Upload Excel File (.xlsx, .csv)</div>
+            <div class="dropzone-secondary-text">Drag & drop here or click to browse</div>
+            <span class="file-tag">Supports .xlsx / .csv</span>
+          </div>
+
+          <div id="uploadFeedback" class="upload-feedback-box" style="display: none;"></div>
+
+          <div class="quick-action-cards">
+            <button class="action-tile-btn" id="downloadSampleExcelBtn">
+              <div class="tile-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+              </div>
+              <div class="tile-info">
+                <div class="tile-title">Download Sample Template (.xlsx)</div>
+                <div class="tile-sub">Pre-filled with your 6 customer rows</div>
+              </div>
+            </button>
+
+            <button class="action-tile-btn" id="exportCurrentExcelBtn">
+              <div class="tile-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+              </div>
+              <div class="tile-info">
+                <div class="tile-title">Export All Customers to Excel</div>
+                <div class="tile-sub">Download current storage as .xlsx</div>
+              </div>
+            </button>
+          </div>
+
+          <div class="divider-line"></div>
+
+          <div class="storage-box">
+            <div class="storage-head">Storage Controls</div>
+            <div class="storage-action-row">
+              <button class="btn-storage-util" id="resetSampleDataBtn" title="Load demo records for testing">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                Load Demo Data (6 Rows)
+              </button>
+              <button class="btn-storage-danger" id="clearAllDataBtn" title="Wipe all customer records">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                Clear All Customers
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= TAB 4: USER GUIDE & DOCUMENTATION ================= -->
+        <div class="tab-pane" id="tab-guide">
+          
+          <div class="inapp-guide-banner">
+            <div class="inapp-guide-banner-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            </div>
+            <div>
+              <div class="inapp-guide-banner-title">Quick User Guide</div>
+              <div class="inapp-guide-banner-sub">Add customers, sync Excel & connect across India</div>
+            </div>
+          </div>
+
+          <div class="guide-step-card">
+            <div class="guide-step-header">
+              <span class="guide-num-badge">1</span>
+              <span class="guide-step-title">Click Anywhere on Map</span>
+            </div>
+            <p class="guide-step-desc">Left-click any town or highway on the India map. Town, district, and state are reverse-geocoded automatically. Enter customer name and phone number to save.</p>
+          </div>
+
+          <div class="guide-step-card">
+            <div class="guide-step-header">
+              <span class="guide-num-badge">2</span>
+              <span class="guide-step-title">Excel Spreadsheet Sync</span>
+            </div>
+            <p class="guide-step-desc">Go to the Excel tab and upload your <code>.xlsx</code> or <code>.csv</code> spreadsheet with columns: <code>Sr, Name, Cell, Location, State</code>.</p>
+            <div class="guide-card-buttons">
+              <button class="btn-guide-pill" id="guideDownloadTemplateBtn">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                Download Excel Template
+              </button>
+            </div>
+          </div>
+
+          <div class="guide-step-card">
+            <div class="guide-step-header">
+              <span class="guide-num-badge">3</span>
+              <span class="guide-step-title">1-Click Call & WhatsApp</span>
+            </div>
+            <p class="guide-step-desc">Click <strong>Call</strong> to dial directly on phone/softphone. Click <strong>WhatsApp</strong> to launch a chat with pre-written polite customer greeting.</p>
+          </div>
+
+          <div class="guide-step-card">
+            <div class="guide-step-header">
+              <span class="guide-num-badge">4</span>
+              <span class="guide-step-title">Quick Demo & Reset Controls</span>
+            </div>
+            <p class="guide-step-desc">Test the visualizer with sample data or clear all records from your browser cache.</p>
+            <div class="guide-card-buttons">
+              <button class="btn-guide-pill" id="guideLoadSampleBtn">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                Load 6 Sample Rows
+              </button>
+              <button class="btn-guide-danger" id="guideClearAllBtn">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+                Clear All Customers
+              </button>
+            </div>
+          </div>
+
+          <!-- Link to Standalone Guide Page -->
+          <a href="guide.html" target="_blank" class="full-guide-launch-btn">
+            <div class="full-guide-text">
+              <strong>Open Full Documentation Page</strong>
+              <span>Detailed manual, FAQ & downloadable templates ↗</span>
+            </div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </a>
+
+        </div>
+
+      </div>
+
+      <!-- Sidebar Bottom Bar with Powered By Official CodeCrafters -->
+      <div class="sidebar-status-bar">
+        <div class="status-left">
+          <span class="status-live-chip"><span class="pulse-dot"></span> Local Storage</span>
+        </div>
+        <div class="status-right-group">
+          <a href="guide.html" target="_blank" class="guide-status-link" title="Open User Guide">Guide ↗</a>
+          <span class="status-dot-sep">&bull;</span>
+          <a href="https://officialcodecrafters.in" target="_blank" rel="noopener" class="powered-by-link" title="Visit Official CodeCrafters">
+            Powered by <strong>Official CodeCrafters</strong>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Map Workspace -->
+    <main class="map-workspace">
+      
+      <!-- Top Floating Map Header Bar -->
+      <div class="map-top-bar">
+        <!-- Floating Sidebar Expand Button (Visible when sidebar collapsed) -->
+        <button class="floating-btn open-sidebar-btn" id="openSidebarBtn" title="Open Sidebar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <span>Sidebar</span>
+        </button>
+
+        <!-- Center Official CodeCrafters Floating Badge -->
+        <div class="cc-map-badge">
+          <img src="https://officialcodecrafters.in/official-codecrafters-logo.png" alt="Official CodeCrafters" class="mini-cc-logo">
+          <span class="cc-badge-text">Official CodeCrafters</span>
+          <span class="cc-badge-count" id="mapBadgeCount">0 Pins</span>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="map-top-right-group">
+          <!-- User Guide Button -->
+          <a href="guide.html" target="_blank" class="floating-btn" title="Open User Guide & Documentation in new tab">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            <span class="hide-sm">Guide ↗</span>
+          </a>
+
+          <!-- Reset Bounds Button -->
+          <button class="floating-btn" id="fitBoundsBtn" title="Fit India bounds">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 9v6a2 2 0 0 1-2 2h-4M3 15v-6a2 2 0 0 1 2-2h4"/></svg>
+            <span class="hide-sm">Fit India</span>
+          </button>
+
+          <!-- Map Style Indicator (Standard OpenStreetMap) -->
+          <div class="map-source-pill" title="Standard OpenStreetMap (Official, 100% Free, No Watermark)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+            <span>Standard OpenStreetMap</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Map Click Picker Banner (Active during pin pick mode from sidebar) -->
+      <div class="picker-notice-banner" id="mapPickBanner" style="display: none;">
+        <div class="picker-notice-text">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span><strong>Click on the map</strong> to select location for your customer!</span>
+        </div>
+        <button class="btn-exit-pick" id="cancelPickModeBtn">Cancel</button>
+      </div>
+
+      <!-- Leaflet Map Container -->
+      <div id="map" class="map-canvas"></div>
+    </main>
+  </div>
+
+  <!-- Toast Notification Wrapper -->
+  <div id="toastContainer" class="toast-stack"></div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <!-- Leaflet MarkerCluster JS -->
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <!-- SheetJS (xlsx) for reading/writing Excel files -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+
+  <!-- Application Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
