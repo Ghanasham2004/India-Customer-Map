@@ -1,143 +1,101 @@
-<div align="center">
+# India Customer Map
 
-# 🗺️ Official CodeCrafters — Customer Map Visualizer (India)
+A lightweight, open-source web app for plotting, searching, and contacting customers across India on OpenStreetMap. It runs purely in the browser today with no build step or API keys, and is structured so contributors can easily fork it or plug in their own backend later.
 
-**A high-precision, privacy-first, zero-watermark Indian Customer Geographic Intelligence & Outreach Platform.**
+**Live Demo:** [https://ghanasham2004.github.io/India-Customer-Map/](https://ghanasham2004.github.io/India-Customer-Map/)  
+**User Guide:** [guide.html](https://ghanasham2004.github.io/India-Customer-Map/guide.html)
 
-[![OpenStreetMap](https://img.shields.io/badge/Basemap-Standard%20OpenStreetMap-10b981.svg?style=for-the-badge&logo=openstreetmap&logoColor=white)](https://www.openstreetmap.org/)
-[![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla%20ES6+-f7df1e.svg?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
-[![Leaflet](https://img.shields.io/badge/Leaflet-v1.9.4-199900.svg?style=for-the-badge&logo=leaflet&logoColor=white)](https://leafletjs.com/)
-[![LocalStorage](https://img.shields.io/badge/Storage-100%25%20Local%20Storage-3b82f6.svg?style=for-the-badge&logo=databricks&logoColor=white)](#-data-privacy--local-storage)
-[![Platform](https://img.shields.io/badge/Platform-Official%20CodeCrafters-fd7e14.svg?style=for-the-badge)](https://officialcodecrafters.in)
+![India Customer Map preview](docs/images/app-preview.jpg)
 
-<br/>
+## Features
 
-[**Explore Documentation (`guide.html`)**](guide.html) &bull; [**Official CodeCrafters Platform**](https://officialcodecrafters.in)
+- **OpenStreetMap bounded to India**: Standard OpenStreetMap tiles with clustering, hover tooltips, and draggable pins constrained to India (`6.0°N–37.5°N`, `68.0°E–97.5°E`).
+- **Click-to-pin & reverse geocoding**: Click anywhere on the map to add a customer directly. Uses a built-in Indian city gazetteer first and falls back to Nominatim reverse geocoding.
+- **Excel & CSV import/export**: Drag-and-drop `.xlsx`, `.xls`, or `.csv` files powered by SheetJS, with flexible header matching and one-click `.xlsx` export.
+- **Indian mobile validation**: Strips pasted `+91` or leading `0` prefixes and validates 10-digit numbers starting with `6–9` in real time.
+- **Quick outreach**: One-click `tel:` call links, pre-filled WhatsApp links (`wa.me/91...`), and clipboard copy.
+- **Pluggable storage**: Currently saves to browser `localStorage` through a single `storageAdapter` in `js/app.js` so a backend can be swapped in cleanly.
+- **Light & dark themes**: Persisted across reloads in both the main app and `guide.html`.
 
-</div>
+## Spreadsheet Format
 
----
+| Column | Required | Example | Notes |
+| --- | --- | --- | --- |
+| `Sr` | Optional | `1` | Serial number or internal ID |
+| `Name` | Yes | `Narayan Singh` | Customer or business name |
+| `Cell` | Yes | `9820123456` | 10-digit Indian mobile number |
+| `Location` | Yes | `Barmer, Rajasthan` | City, town, or district |
+| `State` | Recommended | `Rajasthan` | Used for state filter chips |
 
-## 🌟 Overview
+Alternative headers such as `Customer`, `Client`, `Mobile`, `Phone`, `Contact`, `City`, `Place`, and `Address` are also recognized during import. Ready-to-test files are in [`excel/sample_customers.csv`](excel/sample_customers.csv) and [`excel/sample_customers.xlsx`](excel/sample_customers.xlsx).
 
-The **Official CodeCrafters Customer Map Visualizer** is a lightweight, zero-dependency web application engineered specifically for Indian businesses, field operations, and sales teams. It enables users to map, visualize, geocode, and contact customers across all 28 states and 8 Union Territories of India with zero technical friction.
+## Project Structure
 
-### 🚫 The Problem It Solves:
-1. **No Latitude/Longitude Knowledge Required**: End users don't know decimal coordinates; they only know customer addresses or city names.
-2. **Zero Diagonal Watermarks**: Free commercial basemaps (like Carto) inject disruptive `"API KEY REQUIRED"` watermarks across Indian territory. This platform locks into clean, official Standard OpenStreetMap tiles.
-3. **Data Sovereignty & Privacy**: Customer phone numbers and addresses are never sent to third-party databases; everything stays 100% inside the user's local browser storage.
-4. **Instant Outreach**: Direct 1-click calling and customized WhatsApp messaging straight from customer pins and cards.
-
----
-
-## ⚡ Core Features
-
-- **🗺️ Standard OpenStreetMap (Clean & Watermark-Free)**:
-  - Official OpenStreetMap raster tiles strictly constrained to the Indian subcontinent (`6.0°N` to `37.5°N`, `68.0°E` to `97.5°E`).
-  - No API keys or credit cards required.
-
-- **📍 Click-to-Pin with Reverse Geocoding**:
-  - Click anywhere on the map of India to drop a customer pin.
-  - Automatically queries OpenStreetMap Nominatim to resolve the town/city, district, and state.
-
-- **📱 Strict 10-Digit Mobile Number Validation**:
-  - Validates valid Indian numbering plan series (`^[6-9]\d{9}$`).
-  - Automatically strips pasted country codes (`+91`) or leading zeros (`0`).
-  - Real-time visual validation status badge (`10 digits` &rarr; `X/10 digits` &rarr; `✓ Valid 10-digit`).
-
-- **📊 Two-Way Excel & CSV Synchronization**:
-  - Drag-and-drop spreadsheet upload (`.xlsx`, `.xls`, `.csv`).
-  - Flexible column header recognition (`Name`, `Cell`, `Location`, `State`).
-  - 1-Click download of a ready-to-use formatted Excel template.
-  - 1-Click export of current local storage back to `.xlsx`.
-
-- **📞 Direct Business Outreach**:
-  - **Phone Call**: 1-click `tel:` link initiates calls on mobile or desktop VoIP.
-  - **WhatsApp**: 1-click `https://wa.me/91...` initiates chats with personalized pre-filled customer greetings.
-
-- **⚡ Offline Indian Gazetteer**:
-  - Built-in sub-millisecond geocoding dictionary for key commercial hubs in Rajasthan, Gujarat, Maharashtra, Delhi, Karnataka, Tamil Nadu, and West Bengal.
-
-- **🌓 Dynamic Light & Dark Mode**:
-  - Seamless theme toggle branded with Official CodeCrafters executive styling (Slate & crisp white surfaces, surgical `#fd7e14` orange accents).
-
----
-
-## 📋 Excel Spreadsheet Format
-
-When importing an Excel or CSV file, use the following column format:
-
-| Column Name | Required | Example | Description |
-|---|---|---|---|
-| `Sr` | Optional | `1, 2, 3` | Serial number or internal customer ID |
-| `Name` | **Required** | `Narayan Singh` | Customer or company name |
-| `Cell` | **Required** | `7568130232` | 10-digit mobile number |
-| `Location` | **Required** | `Barmer, Rajasthan` | City, district, or area in India |
-| `State` | Recommended | `Rajasthan` | Used for state-level quick filtering |
-
-> **Alternative Header Support**: The parser also automatically recognizes `Customer Name`, `Mobile`, `Phone`, `Contact`, `Address`, and `City`.
-
----
-
-## 🗂️ Project Structure
-
-```
+```text
 India-Customer-Map/
-├── index.html        # Main Customer Map Visualizer Application
-├── style.css         # Design System, Tokens, Animations & Responsive Styles
-├── app.js            # Leaflet Map Setup, Gazetteer, Geocoding & LocalStorage
-├── guide.html        # Standalone Documentation & Template Generator Page
-├── README.md         # Project Documentation & Architecture
-└── .gitignore        # Standard ignore rules
+├── index.html                    # Main application shell
+├── guide.html                    # Standalone user guide and template generator
+├── css/
+│   ├── tokens.css                # Shared design tokens and reset
+│   ├── style.css                 # Main app layout and components
+│   └── guide.css                 # Standalone guide page styles
+├── js/
+│   ├── app.js                    # Map, gazetteer, geocoding, Excel sync, storageAdapter
+│   └── guide.js                  # Guide page interactions and template downloads
+├── excel/
+│   ├── sample_customers.csv      # Sample CSV import file
+│   └── sample_customers.xlsx     # Sample Excel import file
+├── docs/
+│   └── images/
+│       └── app-preview.jpg       # Application screenshot
+├── CONTRIBUTING.md               # Contribution guide & backend extension notes
+├── LICENSE                       # MIT License
+└── README.md
 ```
 
----
+## Getting Started
 
-## 🚀 Quick Start (Local Setup)
+No installation or bundler is required. Serve the directory locally:
 
-This project requires **no build step, no npm packages, and no compiler**.
-
-### Option 1: Python HTTP Server (Recommended)
 ```bash
-# Clone the repository
 git clone git@github.com:Ghanasham2004/India-Customer-Map.git
 cd India-Customer-Map
-
-# Run Python 3 server
 python3 -m http.server 3000
 ```
-Open **`http://localhost:3000`** in your browser.
 
-### Option 2: Node.js (npx)
-```bash
-npx serve .
-```
+Open `http://localhost:3000` in your browser. You can also open `index.html` directly via `file://`, or use `npx serve .`.
 
-### Option 3: Direct Browser File
-Double-click `index.html` to run directly via `file://`.
+### Quick Usage
 
----
+1. Open the **Excel** tab and import a spreadsheet from `excel/`, click **Load Demo Data (6 Rows)**, or click anywhere on the map to drop your first pin.
+2. Filter by state chip or search by name, phone, location, or state in the **Directory** tab.
+3. Drag pins on the map to fine-tune coordinates; changes save automatically.
+4. Open [guide.html](guide.html) for the standalone user manual, FAQ, and CSV/XLSX template downloader.
 
-## 🔒 Data Privacy & Local Storage
+## Open Source & Future Backend Roadmap
 
-- **100% Client-Side**: Customer records are saved strictly in your browser's `localStorage` (`official_codecrafters_customers_v1`).
-- **No Cloud Database**: No customer phone numbers or locations are transmitted to external databases or analytics trackers.
-- **Full Data Ownership**: You can export your data to Excel or wipe your local storage at any time from the **Excel Sync** or **Guide** tabs.
+Right now everything runs client-side with zero backend costs. If you want to build on top of this repo or add multi-user persistence, see [CONTRIBUTING.md](CONTRIBUTING.md) for the customer schema and the `storageAdapter` seam in `js/app.js`.
 
----
+Planned/welcome ideas:
+- Optional backend adapters (Node/Express REST API, Supabase, Firebase, or IndexedDB)
+- User authentication and team-shared maps
+- Expanded Indian town and pin-code gazetteer
+- GeoJSON / KML export and custom marker categories
 
-## 🌐 Deploy to GitHub Pages
+## Privacy & Storage
 
-To host this visualizer for free on GitHub Pages:
-1. Go to your repository **Settings** &rarr; **Pages**.
-2. Under **Build and deployment** &rarr; **Branch**, select `main` and root `/`.
-3. Click **Save**.
-4. Your application will be live at `https://ghanasham2004.github.io/India-Customer-Map/`!
+Customer data is stored locally in `localStorage` under `official_codecrafters_customers_v1`. No customer records are sent to a backend server. The only outbound network calls are map tiles from OpenStreetMap, CDN libraries (Leaflet, MarkerCluster, SheetJS, Google Fonts), and optional Nominatim geocoding requests when a location is not found in the local gazetteer.
 
----
+## GitHub Pages Deployment
 
-## 👨‍💻 Author & Credits
+1. Open repository **Settings** → **Pages**.
+2. Under **Build and deployment**, select the `main` branch and root `/` folder.
+3. Save and visit `https://ghanasham2004.github.io/India-Customer-Map/`.
 
-- **Developer**: [Ghanasham Audumbar Irshetti (Ghanasham2004)](https://github.com/Ghanasham2004)
-- **Organization**: [Official CodeCrafters](https://officialcodecrafters.in)
-- **License**: Open Source for commercial and personal use.
+## Author
+
+Built by [Ghanasham Audumbar Irshetti](https://github.com/Ghanasham2004) — [Official CodeCrafters](https://officialcodecrafters.in).
+
+## License
+
+Released under the [MIT License](LICENSE).
