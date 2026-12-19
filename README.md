@@ -70,7 +70,7 @@ Open `http://localhost:3000` in your browser. You can also open `index.html` dir
 1. Open the **Excel** tab and import a spreadsheet from `excel/`, click **Load Demo Data (6 Rows)**, or click anywhere on the map to drop your first pin.
 2. Filter by state chip or search by name, phone, location, or state in the **Directory** tab.
 3. Drag pins on the map to fine-tune coordinates; changes save automatically.
-4. Open [guide.html](guide.html) for the standalone user manual, FAQ, and CSV/XLSX template downloader.
+4. Open [guide.html](https://ghanasham2004.github.io/India-Customer-Map/guide.html) for the standalone user manual, FAQ, and CSV/XLSX template downloader.
 
 ## Open Source & Future Backend Roadmap
 
